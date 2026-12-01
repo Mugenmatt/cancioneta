@@ -41,7 +41,8 @@ describe('textos de inicio y listado de juegos', () => {
   it('mueve el inicio a contenido en voseo es-AR', () => {
     expect(HOME_TEXT.tagline).toBe('Cuaderno de canciones');
     expect(HOME_TEXT.heroBody).toBe('Jugá, escribí, escuchá. Sin cuenta, sin nube, sin deberes.');
-    expect(HOME_TEXT.quick.warmup).toEqual({ title: 'Calentar', body: 'Fase 0' });
+    expect(HOME_TEXT.flowPrevious).toBe('Ver fase anterior');
+    expect(HOME_TEXT.flowNext).toBe('Ver fase siguiente');
     expect(HOME_TEXT.flow.map((step) => step.label)).toEqual([
       'Fase 0 · Material',
       'Fase 1 · Acordes',

@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { AppText } from '@/design/components/Text';
@@ -10,6 +10,7 @@ import { SectionLabel } from '@/design/components/Primitives';
 import { useCoreTheme } from '@/design/ThemeProvider';
 import { alpha, contentWidth, fontSizes, fonts, letterSpacing, lineHeights, minTouch, radii, spacing } from '@/design/tokens';
 import { gameThemes } from '@/design/themes';
+import { FLOW_CARD_WIDTH, flowScrollOffset, nearestFlowIndex } from '@/design/flowRail';
 import { APP_META } from '@/content/app';
 import { HOME_TEXT } from '@/content/home';
 import { GAME_REGISTRY, type GameMeta } from '@/games/registry';
@@ -26,6 +27,15 @@ export default function HomeScreen() {
   const router = useRouter();
   const { colors } = useCoreTheme();
   const [today, setToday] = useState<GameMeta>(() => pickRandomGame(null));
+  const [flowIndex, setFlowIndex] = useState(0);
+  const flowRef = useRef<ScrollViewInstance>(null);
+
+  const moveFlow = useCallback((direction: -1 | 1) => {
+    const next = Math.max(0, Math.min(HOME_TEXT.flow.length - 1, flowIndex + direction));
+    if (next === flowIndex) return;
+    setFlowIndex(next);
+    flowRef.current?.scrollTo({ x: flowScrollOffset(next), animated: true });
+  }, [flowIndex]);
 
   const openRandomGame = useCallback(() => {
     const next = pickRandomGame(lastHomeGameId);
@@ -90,30 +100,50 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      <View style={styles.quickRow}>
-        <QuickCard
-          icon="mic"
-          title={HOME_TEXT.quick.warmup.title}
-          body={HOME_TEXT.quick.warmup.body}
-          onPress={() => router.push('/juegos')}
-        />
-        <QuickCard
-          icon="music"
-          title={HOME_TEXT.quick.chords.title}
-          body={HOME_TEXT.quick.chords.body}
-          onPress={() => router.push('/acordes')}
-        />
-        <QuickCard
-          icon="search"
-          title={HOME_TEXT.quick.rhymes.title}
-          body={HOME_TEXT.quick.rhymes.body}
-          onPress={() => router.push('/rimas')}
-        />
-      </View>
-
       <View style={styles.flowSection}>
-        <SectionLabel color={colors.textMuted}>{HOME_TEXT.flowTitle}</SectionLabel>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.flowRail}>
+        <View style={styles.flowHead}>
+          <SectionLabel color={colors.textMuted}>{HOME_TEXT.flowTitle}</SectionLabel>
+          <View style={styles.flowControls}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={HOME_TEXT.flowPrevious}
+              accessibilityState={{ disabled: flowIndex === 0 }}
+              disabled={flowIndex === 0}
+              onPress={() => moveFlow(-1)}
+              style={({ pressed }) => [
+                styles.flowButton,
+                { borderColor: colors.lineSubtle, backgroundColor: colors.bgRaised, opacity: flowIndex === 0 ? 0.4 : 1 },
+                pressed && flowIndex > 0 && { opacity: 0.7 },
+              ]}
+            >
+              <Feather name="chevron-left" size={fontSizes.small} color={colors.textPrimary} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={HOME_TEXT.flowNext}
+              accessibilityState={{ disabled: flowIndex === HOME_TEXT.flow.length - 1 }}
+              disabled={flowIndex === HOME_TEXT.flow.length - 1}
+              onPress={() => moveFlow(1)}
+              style={({ pressed }) => [
+                styles.flowButton,
+                { borderColor: colors.lineSubtle, backgroundColor: colors.bgRaised, opacity: flowIndex === HOME_TEXT.flow.length - 1 ? 0.4 : 1 },
+                pressed && flowIndex < HOME_TEXT.flow.length - 1 && { opacity: 0.7 },
+              ]}
+            >
+              <Feather name="chevron-right" size={fontSizes.small} color={colors.textPrimary} />
+            </Pressable>
+          </View>
+        </View>
+        <ScrollView
+          ref={flowRef}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.flowRail}
+          onScroll={(event) => {
+            const next = nearestFlowIndex(event.nativeEvent.contentOffset.x, HOME_TEXT.flow.length);
+            setFlowIndex((current) => (current === next ? current : next));
+          }}
+        >
           {HOME_TEXT.flow.map((step, index) => (
             <View key={step.number} style={styles.flowItem}>
               {index > 0 ? (
@@ -162,33 +192,6 @@ export default function HomeScreen() {
   );
 }
 
-function QuickCard({ icon, title, body, onPress }: {
-  icon: keyof typeof Feather.glyphMap;
-  title: string;
-  body: string;
-  onPress: () => void;
-}) {
-  const { colors } = useCoreTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${title}: ${body}`}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.quick,
-        { backgroundColor: colors.bgRaised, borderColor: colors.lineSubtle },
-        pressed && { opacity: 0.72 },
-      ]}
-    >
-      <Feather name={icon} size={18} color={colors.accentCore} />
-      <View style={{ marginTop: spacing.sm }}>
-        <AppText variant="caption" color={colors.textPrimary} style={{ fontFamily: fonts.sansSemiBold }}>{title}</AppText>
-        <AppText variant="caption" color={colors.textMuted}>{body}</AppText>
-      </View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   brandRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
   settings: { width: minTouch, height: minTouch, borderRadius: minTouch / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
@@ -197,12 +200,13 @@ const styles = StyleSheet.create({
   heroTitle: { fontFamily: fonts.display, fontSize: fontSizes.display, lineHeight: fontSizes.display * lineHeights.tight, letterSpacing: letterSpacing.display, marginTop: spacing.sm },
   heroBody: { fontFamily: fonts.serif, fontSize: fontSizes.body, lineHeight: fontSizes.body * lineHeights.reading, marginTop: spacing.sm, maxWidth: contentWidth.reading / 2 },
   heroActions: { flexDirection: 'row', marginTop: spacing.lg, flexWrap: 'wrap', gap: spacing.sm },
-  quickRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
-  quick: { flex: 1, borderWidth: 1, borderRadius: radii.card, padding: spacing.md, minHeight: 100 },
   flowSection: { marginTop: spacing.lg },
+  flowHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  flowControls: { flexDirection: 'row', gap: spacing.xs },
+  flowButton: { width: minTouch, height: minTouch, borderRadius: radii.chip, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   flowRail: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingRight: spacing.md },
   flowItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  flowCard: { width: contentWidth.reading / 4, minHeight: minTouch * 3, borderWidth: 1, borderRadius: radii.card, padding: spacing.md },
+  flowCard: { width: FLOW_CARD_WIDTH, minHeight: minTouch * 3, borderWidth: 1, borderRadius: radii.card, padding: spacing.md },
   flowNumber: { width: minTouch, height: minTouch, borderRadius: radii.chip, alignItems: 'center', justifyContent: 'center' },
   section: { marginTop: spacing.xl },
   privacy: { flexDirection: 'row', alignItems: 'flex-start', borderWidth: 1, borderRadius: radii.card, padding: spacing.md, marginTop: spacing.xl },

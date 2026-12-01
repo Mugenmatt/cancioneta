@@ -6,12 +6,9 @@ export const HOME_TEXT = {
   heroBody: 'Jugá, escribí, escuchá. Sin cuenta, sin nube, sin deberes.',
   openNotebook: 'Abrir cuaderno',
   rollChords: 'Tirar acordes',
-  quick: {
-    warmup: { title: 'Calentar', body: 'Fase 0' },
-    chords: { title: 'Probar', body: 'Acordes' },
-    rhymes: { title: 'Buscar', body: 'Rimas' },
-  },
   flowTitle: 'Cómo funciona Cancioneta',
+  flowPrevious: 'Ver fase anterior',
+  flowNext: 'Ver fase siguiente',
   flow: [
     { number: '0', label: 'Fase 0 · Material', body: 'Escribí sin censura para generar material.' },
     { number: '1', label: 'Fase 1 · Acordes', body: 'Buscá acordes y armá una progresión.' },

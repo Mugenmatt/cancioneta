@@ -11,6 +11,13 @@ export const HOME_TEXT = {
     chords: { title: 'Probar', body: 'Acordes' },
     rhymes: { title: 'Buscar', body: 'Rimas' },
   },
+  flowTitle: 'Cómo funciona Cancioneta',
+  flow: [
+    { number: '0', label: 'Fase 0 · Material', body: 'Escribí sin censura para generar material.' },
+    { number: '1', label: 'Fase 1 · Acordes', body: 'Buscá acordes y armá una progresión.' },
+    { number: '2', label: 'Fase 2 · Magia', body: 'Jugá con estímulos creativos.' },
+    { number: '3', label: 'Fase 3 · Estructura', body: 'Refiná la letra con estructuras poéticas.' },
+  ],
   dailySection: 'Un juego para hoy',
   dailyAction: 'A escribir',
   privacyTitle: 'Tu letra no se guarda al salir',

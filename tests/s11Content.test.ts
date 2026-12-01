@@ -1,4 +1,4 @@
-import { GAME_FLOW_TEXT, PHASE_LABEL } from '@/content/gameFlow';
+import { GAME_FLOW_TEXT, PHASE_GROUP_LABEL, PHASE_LABEL } from '@/content/gameFlow';
 import { HOME_TEXT } from '@/content/home';
 import { MATERIAL_TEXT } from '@/content/material';
 import { SETTINGS_TEXT } from '@/content/ajustes';
@@ -42,12 +42,19 @@ describe('textos de inicio y listado de juegos', () => {
     expect(HOME_TEXT.tagline).toBe('Cuaderno de canciones');
     expect(HOME_TEXT.heroBody).toBe('Jugá, escribí, escuchá. Sin cuenta, sin nube, sin deberes.');
     expect(HOME_TEXT.quick.warmup).toEqual({ title: 'Calentar', body: 'Fase 0' });
+    expect(HOME_TEXT.flow.map((step) => step.label)).toEqual([
+      'Fase 0 · Material',
+      'Fase 1 · Acordes',
+      'Fase 2 · Magia',
+      'Fase 3 · Estructura',
+    ]);
     expect(HOME_TEXT.privacyTitle).toBe('Tu letra no se guarda al salir');
   });
 
   it('compone el resumen y la búsqueda del listado', () => {
     expect(GAME_FLOW_TEXT.gamesSubtitle).toBe('Formas de empezar');
     expect(GAME_FLOW_TEXT.overview(31, 5)).toBe('31 juegos, 5 ejercicios de calentamiento.');
+    expect(GAME_FLOW_TEXT.filterLabel).toBe('Filtrar por fase');
     expect(GAME_FLOW_TEXT.searchLabel).toBe('Buscar juegos');
     expect(GAME_FLOW_TEXT.searchPlaceholder).toContain('consigna');
     expect(GAME_FLOW_TEXT.clearSearch).toBe('Limpiar búsqueda');
@@ -57,6 +64,11 @@ describe('textos de inicio y listado de juegos', () => {
       fase0: 'Fase 0 · Calentar',
       original: 'Los originales',
       nuevo: 'Nuevos juegos',
+    });
+    expect(PHASE_GROUP_LABEL).toEqual({
+      fase0: 'Material',
+      original: 'Magia',
+      nuevo: 'Estructura',
     });
   });
 });

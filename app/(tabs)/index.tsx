@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Feather } from '@expo/vector-icons';
 import { AppText } from '@/design/components/Text';
@@ -111,6 +111,32 @@ export default function HomeScreen() {
         />
       </View>
 
+      <View style={styles.flowSection}>
+        <SectionLabel color={colors.textMuted}>{HOME_TEXT.flowTitle}</SectionLabel>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.flowRail}>
+          {HOME_TEXT.flow.map((step, index) => (
+            <View key={step.number} style={styles.flowItem}>
+              {index > 0 ? (
+                <Feather name="arrow-right" size={fontSizes.small} color={colors.textMuted} />
+              ) : null}
+              <View style={[styles.flowCard, { backgroundColor: colors.bgRaised, borderColor: colors.lineSubtle }]}>
+                <View style={[styles.flowNumber, { backgroundColor: colors.accentSoft }]}>
+                  <AppText variant="caption" color={colors.accentCore} style={{ fontFamily: fonts.sansBold }}>
+                    {step.number}
+                  </AppText>
+                </View>
+                <AppText variant="caption" color={colors.textPrimary} style={{ fontFamily: fonts.sansSemiBold, marginTop: spacing.sm }}>
+                  {step.label}
+                </AppText>
+                <AppText variant="caption" color={colors.textMuted} style={{ marginTop: spacing.xxs }}>
+                  {step.body}
+                </AppText>
+              </View>
+            </View>
+          ))}
+        </ScrollView>
+      </View>
+
       <View style={styles.section}>
         <SectionLabel color={colors.textMuted}>{HOME_TEXT.dailySection}</SectionLabel>
         <Button
@@ -173,6 +199,11 @@ const styles = StyleSheet.create({
   heroActions: { flexDirection: 'row', marginTop: spacing.lg, flexWrap: 'wrap', gap: spacing.sm },
   quickRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
   quick: { flex: 1, borderWidth: 1, borderRadius: radii.card, padding: spacing.md, minHeight: 100 },
+  flowSection: { marginTop: spacing.lg },
+  flowRail: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingRight: spacing.md },
+  flowItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  flowCard: { width: contentWidth.reading / 4, minHeight: minTouch * 3, borderWidth: 1, borderRadius: radii.card, padding: spacing.md },
+  flowNumber: { width: minTouch, height: minTouch, borderRadius: radii.chip, alignItems: 'center', justifyContent: 'center' },
   section: { marginTop: spacing.xl },
   privacy: { flexDirection: 'row', alignItems: 'flex-start', borderWidth: 1, borderRadius: radii.card, padding: spacing.md, marginTop: spacing.xl },
 });

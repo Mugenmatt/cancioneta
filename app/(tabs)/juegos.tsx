@@ -7,10 +7,10 @@ import { Screen } from '@/design/components/Screen';
 import { AppText } from '@/design/components/Text';
 import { Button } from '@/design/components/Button';
 import { EmptyState } from '@/design/components/Feedback';
-import { SectionLabel } from '@/design/components/Primitives';
+import { Pill, SectionLabel } from '@/design/components/Primitives';
 import { alpha, fontSizes, fonts, lineHeights, minTouch, radii, spacing } from '@/design/tokens';
 import { gameThemes } from '@/design/themes';
-import { GAME_FLOW_TEXT, PHASE_LABEL } from '@/content/gameFlow';
+import { GAME_FLOW_TEXT, PHASE_GROUP_LABEL } from '@/content/gameFlow';
 import { GAME_REGISTRY, gameCounts, type GameMeta, type GamePhase } from '@/games/registry';
 
 const PHASES: GamePhase[] = ['fase0', 'original', 'nuevo'];
@@ -19,15 +19,17 @@ export default function GamesScreen() {
   const router = useRouter();
   const { colors } = useCoreTheme();
   const [query, setQuery] = useState('');
+  const [phase, setPhase] = useState<GamePhase>('fase0');
   const counts = gameCounts();
 
   const games = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    if (!needle) return GAME_REGISTRY;
-    return GAME_REGISTRY.filter((game) =>
-      `${game.name} ${game.summary} ${game.tags.join(' ')}`.toLowerCase().includes(needle),
+    return GAME_REGISTRY.filter(
+      (game) =>
+        game.phase === phase &&
+        (!needle || `${game.name} ${game.summary} ${game.tags.join(' ')}`.toLowerCase().includes(needle)),
     );
-  }, [query]);
+  }, [phase, query]);
 
   return (
     <Screen scroll contentStyle={{ paddingTop: spacing.md }}>
@@ -41,6 +43,20 @@ export default function GamesScreen() {
         </View>
         <View style={[styles.count, { backgroundColor: colors.accentSoft }]}>
           <AppText style={{ fontFamily: fonts.display, fontSize: fontSizes.title, color: colors.accentCore }}>{counts.total}</AppText>
+        </View>
+      </View>
+
+      <View style={styles.filterBlock}>
+        <SectionLabel color={colors.textMuted}>{GAME_FLOW_TEXT.filterLabel}</SectionLabel>
+        <View style={styles.filters}>
+          {PHASES.map((entry) => (
+            <Pill
+              key={entry}
+              label={PHASE_GROUP_LABEL[entry]}
+              selected={phase === entry}
+              onPress={() => setPhase(entry)}
+            />
+          ))}
         </View>
       </View>
 
@@ -62,18 +78,14 @@ export default function GamesScreen() {
         ) : null}
       </View>
 
-      {PHASES.map((phase) => {
-        const phaseGames = games.filter((game) => game.phase === phase);
-        if (phaseGames.length === 0) return null;
-        return (
-          <View key={phase} style={styles.group}>
-            <SectionLabel color={colors.textMuted}>{PHASE_LABEL[phase]}</SectionLabel>
-            {phaseGames.map((game) => (
-              <GameRow key={game.id} game={game} onPress={() => router.push(`/juego/${game.id}`)} />
-            ))}
-          </View>
-        );
-      })}
+      {games.length > 0 ? (
+        <View style={styles.group}>
+          <SectionLabel color={colors.textMuted}>{PHASE_GROUP_LABEL[phase]}</SectionLabel>
+          {games.map((game) => (
+            <GameRow key={game.id} game={game} onPress={() => router.push(`/juego/${game.id}`)} />
+          ))}
+        </View>
+      ) : null}
 
       {games.length === 0 ? (
         <EmptyState
@@ -120,6 +132,8 @@ function GameRow({ game, onPress }: { game: GameMeta; onPress: () => void }) {
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: spacing.lg },
   count: { width: minTouch + spacing.xs, height: minTouch + spacing.xs, borderRadius: radii.card, alignItems: 'center', justifyContent: 'center' },
+  filterBlock: { marginBottom: spacing.md },
+  filters: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   search: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderRadius: radii.field, paddingHorizontal: spacing.sm, minHeight: 48 },
   searchInput: { flex: 1, marginLeft: spacing.xs, fontSize: fontSizes.body, paddingVertical: spacing.xs + spacing.xxs / 2 },
   searchClear: { width: minTouch, height: minTouch, marginRight: -spacing.sm, alignItems: 'center', justifyContent: 'center' },

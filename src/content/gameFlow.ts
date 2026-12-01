@@ -4,6 +4,7 @@ export const GAME_FLOW_TEXT = {
   games: 'Juegos',
   gamesSubtitle: 'Formas de empezar',
   overview: (games: number, fase0: number) => `${games} juegos, ${fase0} ejercicios de calentamiento.`,
+  filterLabel: 'Filtrar por fase',
   searchPlaceholder: 'Buscar por nombre, tema o consigna…',
   searchLabel: 'Buscar juegos',
   notFoundTitle: 'No encontramos ese juego',
@@ -34,4 +35,10 @@ export const PHASE_LABEL: Record<GamePhase, string> = {
   fase0: 'Fase 0 · Calentar',
   original: 'Los originales',
   nuevo: 'Nuevos juegos',
+};
+
+export const PHASE_GROUP_LABEL: Record<GamePhase, string> = {
+  fase0: 'Material',
+  original: 'Magia',
+  nuevo: 'Estructura',
 };
